@@ -4,83 +4,54 @@ Projeto prático para estudo de SQL e modelagem de banco de dados.
 
 ## Objetivo
 
-Simulação de um Banco de Dados de biblioteca contendo as tabelas: usuários, livros, autores, editoras, livros autor e empréstimos.
+Simulação de um banco de dados de biblioteca com usuários, livros, autores,
+editoras e empréstimos, incluindo consultas de análise (atrasos, ranking,
+livros nunca emprestados etc.).
 
-## Diagrama Entidade Relacionamento (DER)
+## Diagrama Entidade-Relacionamento (DER)
 
 ![DER do Sistema de Biblioteca](Sistema_Biblioteca/diagrama_der_biblioteca.png)
 
 ## Tecnologias
 
 - SQL
-- PostgresSQL
+- PostgreSQL
 - DBeaver
 
 ## Estrutura do Banco
 
-### Livros
+### users
 - id (PK)
-- titulo
-- editoras_id (FK)
-- ano_publicacao
+- name
+- email (UNIQUE)
+- cpf (UNIQUE, 11 dígitos numéricos)
+- phone (UNIQUE)
+
+### publishers
+- id (PK)
+- name (UNIQUE)
+
+### authors
+- id (PK)
+- name
+
+### books
+- id (PK)
+- title
+- publisher_id (FK → publishers)
+- publication_year
 - isbn (UNIQUE)
 
-### Autor
+### book_authors
+- book_id (PK, FK → books)
+- author_id (PK, FK → authors)
+
+Relacionamento N:N entre livros e autores, com chave primária composta.
+
+### loans
 - id (PK)
-- nome
-
-### Livros_Autor
-- livros_id (PK, FK)
-- autor_id (PK, FK)
-
-Relacionamento N:N entre livros e autores utilizando chave primária composta.
-
-### Editoras
-- id (PK)
-- nome
-
-### Usuarios
-- id (PK)
-- nome
-- email (UNIQUE)
-- cpf (UNIQUE)
-- celular
-
-### Emprestimos
-- id (PK)
-- usuarios_id (FK)
-- livros_id (FK)
-- data_emprestimo
-- data_devolucao
-- status
-
-## Regras de Negócio
-
-- CPF único por cliente
-- Email único por cliente
-- ISBN único por livro
-- Status do empréstimo:
-  - EMPRESTADO
-  - DEVOLVIDO
-  - ATRASADO
-
-## Conceitos Aplicados
-
-- PRIMARY KEY
-- FOREIGN KEY
-- Chave Primária Composta
-- Relacionamento N:N
-- UNIQUE
-- CHECK
-- INNER JOIN
-
-## Aprendizados
-
-Durante o desenvolvimento deste projeto foram praticados conceitos de:
-
-- Modelagem relacional
-- Integridade referencial
-- Normalização de dados
-- Chaves primárias e estrangeiras
-- Relacionamentos entre tabelas
-- Consultas SQL - Básico ao Avançado
+- user_id (FK → users)
+- book_id (FK → books)
+- loan_date
+- due_date (data prevista de devolução)
+- return_date (data real; NULL enquanto
