@@ -1,51 +1,54 @@
 -- Livros por autor
- SELECT l.titulo, a.nome
- FROM autor a
- JOIN livros_autor la
-     ON a.id = la.autor_id 
- JOIN livros l
-     ON l.id = la.livros_id
- ORDER BY a.nome DESC
+SELECT b.title, a.name
+FROM authors a
+JOIN book_authors ba
+    ON a.id = ba.author_id
+JOIN books b
+    ON b.id = ba.book_id
+ORDER BY a.name, b.title;
 
--- Quantidade de livros por editora
-SELECT e.nome, COUNT(l.titulo) AS quantidade_livros
-FROM livros l
-JOIN editoras e
-    ON e.id = l.editoras_id
-GROUP BY e.nome
-ORDER BY quantidade_livros DESC;
+-- Quantidade de livros por editora (inclui editoras com 0 livros)
+SELECT p.name, COUNT(b.id) AS book_count
+FROM publishers p
+LEFT JOIN books b
+    ON b.publisher_id = p.id
+GROUP BY p.name
+ORDER BY book_count DESC, p.name;
 
 -- Usuários com empréstimos ativos
-SELECT u.nome
-FROM usuarios u
-JOIN emprestimos e
-    ON e.usuarios_id = u.id
-WHERE e.status = 'ATIVO'
-ORDER BY u.nome;
+SELECT DISTINCT u.name
+FROM users u
+JOIN loans l
+    ON l.user_id = u.id
+WHERE l.status = 'ATIVO'
+ORDER BY u.name;
 
 -- Livros atualmente emprestados
-SELECT l.titulo
-FROM livros l
-JOIN emprestimos e 
-    ON e.livros_id = l.id
-WHERE e.status = 'ATIVO'
-ORDER BY l.titulo DESC;
+SELECT b.title
+FROM books b
+JOIN loans l
+    ON l.book_id = b.id
+WHERE l.status = 'ATIVO'
+ORDER BY b.title;
 
--- Quantidade de livros por ano
-SELECT l.ano_publi, COUNT(l.titulo) AS quantidade_livros
-FROM livros l
-GROUP BY l.ano_publi
-ORDER BY l.ano_publi DESC;
+-- Quantidade de livros por ano de publicação
+SELECT b.publication_year, COUNT(b.id) AS book_count
+FROM books b
+GROUP BY b.publication_year
+ORDER BY b.publication_year DESC;
 
--- Quantidade de emprestimos por usuario
-SELECT u.nome, COUNT(*) AS quantidade_emprestimos
-FROM usuarios u
-JOIN emprestimos e
-    ON u.id = e.usuarios_id
-GROUP BY u.nome
-ORDER BY quantidade_emprestimos DESC;
+-- Quantidade de empréstimos por usuário (inclui usuários com 0 empréstimos)
+SELECT u.name, COUNT(l.id) AS loan_count
+FROM users u
+LEFT JOIN loans l
+    ON l.user_id = u.id
+GROUP BY u.name
+ORDER BY loan_count DESC, u.name;
 
--- VIEW
+-- VIEW: empréstimos ativos prontos para reutilizar
+CREATE VIEW vw_active_loans AS
+SELECT u.name AS user_name, b.title,
+
 -- CASE
 -- HAVING
 -- SUBQUERY
