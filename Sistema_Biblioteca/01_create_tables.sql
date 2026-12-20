@@ -1,57 +1,59 @@
-CREATE TABLE usuarios (
+CREATE TABLE users (
     id SERIAL PRIMARY KEY,
-    nome TEXT NOT NULL,
+    name TEXT NOT NULL,
     email TEXT UNIQUE NOT NULL,
-    cpf CHAR(11) UNIQUE NOT NULL,
-    cell VARCHAR(15) UNIQUE NOT NULL
- 	);
-
-CREATE TABLE editoras (
-	id SERIAL PRIMARY KEY,
-	nome VARCHAR(100) UNIQUE NOT NULL
-	);
-
-CREATE TABLE autor (
-	id SERIAL PRIMARY KEY,
-	nome VARCHAR(50) NOT NULL
-	);
-
-CREATE TABLE livros (
-    id SERIAL PRIMARY KEY,
-    titulo TEXT NOT NULL,
-  	editoras_id INTEGER NOT NULL,
-  	ano_publi SMALLINT NOT NULL,
-  	isbn VARCHAR(13) UNIQUE NOT NULL,
-  	FOREIGN KEY (editoras_id) REFERENCES editoras(id)
-	);
-
--- Relacionamento N:N entre livros e autores
-CREATE TABLE livros_autor(
-    livros_id INTEGER NOT NULL,
-    autor_id INTEGER NOT NULL,
-    PRIMARY KEY (livros_id, autor_id),
-    FOREIGN KEY (livros_id) REFERENCES livros(id),
-	FOREIGN KEY (autor_id) REFERENCES autor(id)
-	);
-
-CREATE TABLE emprestimos (
-    id SERIAL PRIMARY KEY,
-    usuarios_id INTEGER NOT NULL,
-    livros_id INTEGER NOT NULL,
-    data_emprestimo DATE NOT NULL,
-    data_devolucao DATE NOT NULL,
-    status TEXT NOT NULL
-    CHECK (status IN ('ATIVO', 'DEVOLVIDO')),
-	FOREIGN KEY (usuarios_id) REFERENCES usuarios(id),
-    FOREIGN KEY (livros_id) REFERENCES livros(id)
+    cpf CHAR(11) UNIQUE NOT NULL
+        CHECK (cpf ~ '^[0-9]{11}$'),
+    phone VARCHAR(15) UNIQUE NOT NULL
 );
 
-    -- Índices para performance
-    CREATE INDEX idx_emprestimos_usuario
-    ON emprestimos(usuarios_id);
+CREATE TABLE publishers (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) UNIQUE NOT NULL
+);
 
-    CREATE INDEX idx_emprestimos_livro
-    ON emprestimos(livros_id);
+CREATE TABLE authors (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(100) NOT NULL
+);
 
-    CREATE INDEX idx_emprestimos_status
-    ON emprestimos(status);
+CREATE TABLE books (
+    id SERIAL PRIMARY KEY,
+    title TEXT NOT NULL,
+    publisher_id INTEGER NOT NULL,
+    publication_year SMALLINT NOT NULL,
+    isbn VARCHAR(13) UNIQUE NOT NULL,
+    FOREIGN KEY (publisher_id) REFERENCES publishers(id)
+);
+
+-- N:N relationship between books and authors
+CREATE TABLE book_authors (
+    book_id INTEGER NOT NULL,
+    author_id INTEGER NOT NULL,
+    PRIMARY KEY (book_id, author_id),
+    FOREIGN KEY (book_id) REFERENCES books(id),
+    FOREIGN KEY (author_id) REFERENCES authors(id)
+);
+
+CREATE TABLE loans (
+    id SERIAL PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    book_id INTEGER NOT NULL,
+    loan_date DATE NOT NULL,
+    due_date DATE NOT NULL,
+    return_date DATE,  -- NULL until the book is returned
+    status TEXT NOT NULL DEFAULT 'ATIVO'
+        CHECK (status IN ('ATIVO', 'DEVOLVIDO')),
+    FOREIGN KEY (user_id) REFERENCES users(id),
+    FOREIGN KEY (book_id) REFERENCES books(id),
+    CHECK (due_date >= loan_date),
+    CHECK (
+        (status = 'ATIVO' AND return_date IS NULL)
+        OR (status = 'DEVOLVIDO' AND return_date IS NOT NULL)
+    )
+);
+
+-- Indexes
+CREATE INDEX idx_loans_user   ON loans(user_id);
+CREATE INDEX idx_loans_book   ON loans(book_id);
+CREATE INDEX idx_loans_status ON loans(status);
