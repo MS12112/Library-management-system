@@ -1,22 +1,23 @@
-# Sistema de Biblioteca - SQL
+# Library Management System (PostgreSQL + Python)
 
-Projeto prático para estudo de SQL e modelagem de banco de dados.
+Projeto prático de modelagem de banco de dados, consultas SQL e integração
+com Python.
 
 ## Objetivo
 
-Simulação de um banco de dados de biblioteca com usuários, livros, autores,
-editoras e empréstimos, incluindo consultas de análise (atrasos, ranking,
-livros nunca emprestados etc.).
+Simulação de uma biblioteca com usuários, livros, autores, editoras e
+empréstimos, incluindo consultas de análise (atrasos, ranking, livros nunca
+emprestados etc.) e um programa em Python que lê os dados do banco.
 
 ## Diagrama Entidade-Relacionamento (DER)
 
-![DER do Sistema de Biblioteca](Sistema_Biblioteca/diagrama_der_biblioteca.png)
+![DER do Sistema de Biblioteca](Sistema_Biblioteca/sql_docs/img/diagrama_der_biblioteca.png)
 
 ## Tecnologias
 
-- SQL
-- PostgreSQL
+- SQL e PostgreSQL
 - DBeaver
+- Python 3 (`psycopg2`, `python-dotenv`)
 
 ## Estrutura do Banco
 
@@ -70,9 +71,34 @@ Relacionamento N:N entre livros e autores, com chave primária composta.
 
 ## Estrutura do Repositório
 
-- `sql/01_schema.sql`: criação das tabelas e índices
-- `sql/02_seed.sql`: dados de exemplo
-- `sql/03_queries.sql`: consultas
+- `Sistema_Biblioteca/sql_docs/01_create_tables.sql`: criação das tabelas e índices
+- `Sistema_Biblioteca/sql_docs/02_inserts.sql`: dados de exemplo
+- `Sistema_Biblioteca/sql_docs/03_queries.sql`: consultas
+- `Sistema_Biblioteca/python_docs/`: código Python (`db.py`, `main.py`)
+
+## Como executar
+
+1. Crie um banco chamado `biblioteca` no PostgreSQL.
+2. Execute, nessa ordem, os scripts de `sql_docs/`: `01_create_tables.sql`, `02_inserts.sql` e `03_queries.sql`.
+3. Em `python_docs/`, crie um arquivo `.env` (não versionado) com:
+
+```
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=biblioteca
+DB_USER=seu_usuario
+DB_PASSWORD=sua_senha
+```
+
+4. Crie o ambiente virtual e instale as dependências:
+
+```
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install psycopg2-binary python-dotenv
+```
+
+5. Rode `python main.py` para listar os empréstimos ativos.
 
 ## Conceitos Aplicados
 
@@ -85,6 +111,7 @@ Relacionamento N:N entre livros e autores, com chave primária composta.
 - VIEW
 - Subquery (`NOT EXISTS`)
 - Índices
+- Conexão Python com PostgreSQL e variáveis de ambiente
 
 ## Aprendizados
 
@@ -92,9 +119,12 @@ Relacionamento N:N entre livros e autores, com chave primária composta.
 - Padronização de nomenclatura (inglês, snake_case)
 - Separação entre data prevista e data real de devolução
 - Consultas do básico ao intermediário
+- Uso de Git, `.gitignore` e ambiente virtual
 
 ## Próximos passos
 
-- [ ] Integração com Python (`psycopg2`)
-- [ ] Menu de cadastro e empréstimo no terminal
+- [x] Conexão Python com o banco e listagem de empréstimos ativos
+- [ ] Listagem de empréstimos atrasados
+- [ ] Cadastro de usuários e registro de empréstimos e devoluções
+- [ ] Menu de terminal
 - [ ] Testes das regras de empréstimo
