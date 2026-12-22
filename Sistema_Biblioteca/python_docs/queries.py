@@ -1,6 +1,6 @@
 from db import get_connection
 
---Consulta de Empréstimos Ativos
+-- Consulta de Empréstimos Ativos
 def list_active_loans():
     query = """
         SELECT u.name, b.title, l.due_date
@@ -18,7 +18,7 @@ def list_active_loans():
             for name, title, due_date in cur.fetchall():
                 print(f"{name} | {title} | vence em {due_date}")
 
---Consulta de Livros por Autor
+-- Consulta de Livros por Autor
 def books_author():
     query = """
         SELECT b.title, a.name
