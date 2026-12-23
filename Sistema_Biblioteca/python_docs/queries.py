@@ -59,4 +59,18 @@ def count_books_by_publication_year():
 				print(f"{publication_year} | {book_count}")
 
 ## =================================================================##
-## ----
+## Busca um livro pelo id e mostra o título
+def find_book(book_id):
+
+	query = """
+		SELECT title
+		FROM books
+		WHERE id = %s
+	"""
+
+	with get_connection() as conn:
+		with conn.cursor() as cur:
+			cur.execute(query, (book_id, ))
+
+			for (title, )in cur.fetchall():
+				print(title)
